@@ -1,0 +1,9 @@
+:root { font-family: system-ui, sans-serif; color: #1f2328; background: #f6f8fa; }
+main { max-width: 360px; margin: 48px auto; text-align: center; }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0; }
+.cell { aspect-ratio: 1; font-size: 2.5rem; font-weight: 700; border: 2px solid #d0d7de; border-radius: 8px; background: #fff; cursor: pointer; }
+.cell:disabled { cursor: default; color: #1f2328; }
+.cell.win { background: #dafbe1; border-color: #2da44e; }
+.reset { padding: 8px 16px; font-size: 1rem; border-radius: 6px; border: 1px solid #d0d7de; background: #fff; cursor: pointer; }
+.score { margin: 16px auto; border-collapse: collapse; }
+.score th, .score td { padding: 4px 16px; }

@@ -1,0 +1,10 @@
+{
+  "name": "test-repo-3-actions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tic-tac-toe deployed to GitHub Pages, then tested by the AWS DevOps Agent Release Testing action",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "license": "UNLICENSED"
+}

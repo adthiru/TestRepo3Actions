@@ -1,0 +1,67 @@
+name: Test, deploy, release test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# One deployment at a time; don't cancel one that is already running.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm test
+
+  # Deployment stage: publish site/ to GitHub Pages.
+  deploy:
+    needs: unit-tests
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write      # publish to GitHub Pages
+      id-token: write   # verify the deployment came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  # After the deployment: ask the AWS DevOps Agent Release Testing agent to test it.
+  release-tests:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # the action looks up the PR for the commit
+    steps:
+      - name: Trigger Release Tests
+        uses: aws-actions/devops-agent-qa@v1
+        with:
+          webhook-url: ${{ secrets.DEVOPS_AGENT_WEBHOOK_URL }}
+          webhook-secret: ${{ secrets.DEVOPS_AGENT_WEBHOOK_SECRET }}
+          target-url: ${{ needs.deploy.outputs.page_url }}
+          agent-type: ui
+          test-requirement: >-
+            Play tic-tac-toe: X and O alternate turns, a taken cell can't be replaced,
+            three in a row wins and highlights the line, a full board is a draw,
+            the score updates, and New game clears the board.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
