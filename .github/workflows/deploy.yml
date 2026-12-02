@@ -53,7 +53,7 @@ jobs:
       pull-requests: read   # the action looks up the PR for the commit
     steps:
       - name: Trigger Release Tests
-        uses: aws-actions/devops-agent-qa@v1
+        uses: aws-actions/devops-agent-qa@383af86acbbdd11682086369f4deca648724a4db  # deprecation commit (test); switch back to @v1 after the release
         with:
           webhook-url: ${{ secrets.DEVOPS_AGENT_WEBHOOK_URL }}
           webhook-secret: ${{ secrets.DEVOPS_AGENT_WEBHOOK_SECRET }}
