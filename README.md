@@ -6,7 +6,7 @@ On every push to `main`, `.github/workflows/deploy.yml`:
 
 1. **unit-tests**: runs the game-rule tests (`npm test`).
 2. **deploy**: publishes `site/` to GitHub Pages (the deployment stage).
-3. **release-tests**: sends the deployed Pages URL to the AWS DevOps Agent Release Testing agent (profileless UI test). The result shows up as a Check Run on the commit.
+3. **release-tests**: runs `aws-actions/devops-agent-qa@v1`. Release Testing is deprecated, so the action only logs a deprecation warning and passes. It no longer sends the webhook or creates a Check Run.
 
 ## Setup
 
